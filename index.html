@@ -21,12 +21,14 @@ p{margin:0;max-width:34em;line-height:1.5}
 .cd button{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;background:#f6f2e3;font-size:15px;padding:10px 6px}
 #ga{justify-content:flex-start}
 #gc{width:100%;max-width:900px}
+#ad{justify-content:flex-start}#adb{width:100%;max-width:820px}.sb{font-size:14px;padding:6px 10px}.rw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#ab{position:absolute;top:8px;right:8px;z-index:3;font-size:12px;padding:4px 10px;opacity:.6}input{font:inherit;font-size:18px;padding:8px;border:3px solid #111;border-radius:6px}
 </style></head><body>
 <div id="w"><canvas id="c"></canvas>
 <div class="ov" id="ti"><h1>쾅쾅 방역대</h1><p>좀비 구역을 청소하세요.<br>이동: WASD · 조준: 마우스 이동 · 공격: 클릭 (누르고 있으면 연사)</p><div class="cd"><button id="go">출동</button><button id="gb">애셋 도감</button></div></div>
 <div class="ov h" id="lv"><h1 style="font-size:32px">레벨 업</h1><div class="cd" id="ch"></div></div>
 <div class="ov h" id="en"><h1 id="et"></h1><p id="ed"></p><button id="rt">다시 출동</button></div>
 <div class="ov h" id="ga"><button id="gx">닫기</button><canvas id="gc" width="960" height="1280"></canvas></div>
+<div class="ov h" id="ad"><div id="adb"></div></div><button id="ab">관리자</button>
 </div>
 <script>
 const C=document.getElementById('c'),g=C.getContext('2d'),W=960,H=540,gc=document.getElementById('gc'),gx=gc.getContext('2d');
@@ -117,7 +119,7 @@ let S,keys={},MX=W/2+100,MY=H/2,FIRE=0,gal=0;
 function init(){S={t:0,run:0,pau:0,pend:0,sp:0,ev:0,id:0,kills:0,warn:0,wn:'',p:{x:0,y:0,hp:100,mh:100,sp:150,dm:1,mg:70,xp:0,lv:1,nx:6,inv:0,a:0,w:[{i:0,lv:1,tm:0}]},e:[],b:[],eb:[],gm:[],fx:[],mn:[],tu:[],pl:[]}}
 function nearest(x,y,mx){let b=null,bd=mx*mx;for(const e of S.e){if(e.hp<=0)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
 function spawn(k,x,y){const d=MD[k],m=d.B?1:1+S.t/150;S.e.push({id:++S.id,d,x,y,hp:d.hp*m,mh:d.hp*m,fl:0,sl:0,t:0,ds:0,dx:0,dy:0,tm:{}})}
-function hurt(e,v){if(e.hp<=0)return;e.hp-=v;e.fl=.07;if(e.hp<=0)kill(e)}
+function hurt(e,v){if(e.hp<=0)return;e.hp-=ADM.one?1e9:v;e.fl=.07;if(e.hp<=0)kill(e)}
 function kill(e){const d=e.d;S.kills++;S.gm.push({x:e.x,y:e.y,v:d.xp});for(let i=0;i<7;i++)S.fx.push({k:'p',x:e.x,y:e.y,vx:(R()-.5)*240,vy:(R()-.5)*240,t:.45,m:.45,c:d.c});
 if(d.B){S.p.hp=M.min(S.p.mh,S.p.hp+30);for(let i=0;i<4;i++)S.fx.push({k:'r',x:e.x,y:e.y,r:0,m:d.r*(1+i*.6),t:.4+i*.1,mt:.4+i*.1,c:'#fff'})}
 if(d.B==3)fin(1)}
@@ -137,7 +139,7 @@ if(t=='aura'){o.tm-=dt;if(o.tm<=0){o.tm=w.tk;const rd=w.rd*(1+.1*(L-1));for(cons
 o.tm-=dt;if(o.tm>0)return;
 const tg=t=='chain'?nearest(p.x,p.y,w.rg):null;
 if(t=='chain'&&!tg)return;
-o.tm=w.cd*(1-.07*(L-1));
+o.tm=ADM.nocd?.03:w.cd*(1-.07*(L-1));
 const a=p.a,cd=M.min(520,M.max(80,M.hypot(MX-W/2,MY-H/2)));
 if(t=='shot'){for(let k=0;k<N;k++){const aa=a+(N>1?(k/(N-1)-.5)*w.sp*2:(R()-.5)*w.sp),v=w.v*(w.fl?.8+R()*.4:1);s.b.push({k:'b',x:p.x,y:p.y,vx:M.cos(aa)*v,vy:M.sin(aa)*v,d:dm,pr:w.pr+(L>=4?1:0),life:w.life||1.1,r:w.sz||(w.d>20?6:4),c:w.c,h:[]})}}
 else if(t=='rocket'){const d=cd;s.b.push({k:'r',x:p.x,y:p.y,vx:M.cos(a)*w.v,vy:M.sin(a)*w.v,d:dm,pr:0,life:w.lob?d/w.v:1.5,r:7,c:w.c,h:[],ar:w.ar*(1+.1*(L-1)),lob:w.lob})}
@@ -180,7 +182,7 @@ for(const m of s.gm){const q=M.hypot(p.x-m.x,p.y-m.y);if(q<p.mg||m.pull){m.pull=
 s.gm=s.gm.filter(m=>m.v>0);
 while(p.xp>=p.nx){p.xp-=p.nx;p.lv++;p.nx=M.floor(p.nx*1.3+4);s.pend++}
 s.e=s.e.filter(e=>e.hp>0);
-if(p.hp<=0){p.hp=0;fin(0)}
+if(ADM.god)p.hp=p.mh;if(p.hp<=0){p.hp=0;fin(0)}
 else if(s.pend>0&&!s.pau)lvl()}
 
 function pick(id){const p=S.p;if(id<100){const o=p.w.find(q=>q.i==id);o?o.lv++:p.w.push({i:id,lv:1,tm:0})}else{const j=id-100;if(j==0)p.dm+=.15;else if(j==1)p.sp*=1.12;else if(j==2){p.mh+=15;p.hp=M.min(p.mh,p.hp+30)}else p.mg*=1.5}}
@@ -229,7 +231,7 @@ hd('무기 20종');WD.forEach((w,i)=>{const x=96+(i%5)*192,yy=y+36+(i/5|0)*90;ic
 const row=(q,ks,rh)=>{hd(q);ks.forEach((k,i)=>{const d=MD[k],x=(i+.5)*960/ks.length;mon(G,d,x,y+rh/2-8,t,M.min(1.3,50/d.r));lb(d.n,x,y+rh-6)});y+=rh};
 row('좀비 4종',['z0','z1','z2','z3'],100);row('중간보스 1·2·3',['m1','m2','m3'],120);row('보스 1·2·3',['b1','b2','b3'],160);row('최종보스',['f'],200)}
 
-addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=1;if(S&&S.run&&k.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.length==1?e.key.toLowerCase():e.key;if(k=='`'||k=='F2'){e.preventDefault();togAd();return}keys[k]=1;if(S&&S.run&&k.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.length==1?e.key.toLowerCase():e.key]=0});
 const mp=e=>{const r=C.getBoundingClientRect();MX=(e.clientX-r.left)*W/r.width;MY=(e.clientY-r.top)*H/r.height};
 C.addEventListener('pointerdown',e=>{mp(e);FIRE=1;C.setPointerCapture(e.pointerId)});C.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>{FIRE=0});
@@ -238,7 +240,24 @@ C.addEventListener('pointerup',()=>{FIRE=0});C.addEventListener('pointercancel',
 function start(){init();S.run=1;$('ti').classList.add('h');$('en').classList.add('h')}
 $('go').onclick=start;$('rt').onclick=start;
 $('gb').onclick=()=>{gal=1;$('ga').classList.remove('h')};$('gx').onclick=()=>{gal=0;$('ga').classList.add('h')};
+const PW='anscksdud1*',ADM={open:0,ok:0,god:0,one:0,nocd:0},P=()=>S.p;
+function togAd(){ADM.open=!ADM.open;FIRE=0;$('ad').classList.toggle('h',!ADM.open);if(ADM.open)adr()}
+function st(){const e=$('ast');if(!e)return;const p=P();e.textContent=`체력 ${p.hp|0}/${p.mh} · 공격력 ×${p.dm.toFixed(2)} · 이속 ${p.sp|0} · 획득범위 ${p.mg|0} · 레벨 ${p.lv} · 무기 ${p.w.length}개`}
+function lvUp(n){const p=P();for(let i=0;i<n;i++){p.lv++;p.nx=M.floor(p.nx*1.3+4);S.pend++}}
+function giveW(i){const p=P(),o=p.w.find(q=>q.i==i);o?o.lv=5:p.w.push({i,lv:5,tm:0})}
+function adr(){const b=$('adb');b.innerHTML='';
+if(!ADM.ok){b.innerHTML=`<p>관리자 비밀번호</p><p><input id='pw' type='password' autocomplete='off'> <button class='sb' id='pwb'>확인</button></p><p id='pwm'></p>`;const f=()=>{if($('pw').value===PW){ADM.ok=1;adr()}else $('pwm').textContent='비밀번호가 틀렸어요'};$('pwb').onclick=f;$('pw').onkeydown=e=>{if(e.key=='Enter')f()};$('pw').focus();return}
+b.innerHTML=`<h1 style='font-size:28px'>관리자 패널</h1><p id='ast'></p>`;
+const tg=(k,l)=>[l+': '+(ADM[k]?'ON':'OFF'),x=>{ADM[k]=!ADM[k];x.textContent=l+': '+(ADM[k]?'ON':'OFF')}];
+const sec=(t,it)=>{const h=document.createElement('div'),r=document.createElement('div');h.innerHTML=`<p style='color:#ffd84a;margin-top:10px'>${t}</p>`;r.className='rw';it.forEach(([l,f])=>{const x=document.createElement('button');x.className='sb';x.textContent=l;x.onclick=()=>{f(x);st()};r.appendChild(x)});h.appendChild(r);b.appendChild(h)};
+sec('능력 즉시 부여',[['체력 전회복',()=>{P().hp=P().mh}],['최대체력 +50',()=>{P().mh+=50;P().hp=P().mh}],['공격력 +50%',()=>{P().dm+=.5}],['이동속도 +20%',()=>{P().sp*=1.2}],['획득범위 ×2',()=>{P().mg*=2}],['경험치 전부 흡수',()=>S.gm.forEach(m=>m.pull=1)],['레벨 +1',()=>lvUp(1)],['레벨 +5',()=>lvUp(5)]]);
+sec('모드',[tg('god','무적'),tg('one','원킬'),tg('nocd','쿨타임 제거')]);
+sec('무기 지급 (Lv5)',[['전 무기 Lv5',()=>WD.forEach((_,i)=>giveW(i))],...WD.map((w,i)=>[w.n,()=>giveW(i)])]);
+sec('몬스터 소환',Object.keys(MD).map(k=>[MD[k].n,()=>spawn(k,P().x+220,P().y)]));
+sec('기타',[['적 전멸',()=>S.e.slice().forEach(e=>hurt(e,1e9))],['적 탄막 제거',()=>{S.eb=[]}],['다음 보스 시각으로',()=>{if(S.ev<EV.length)S.t=EV[S.ev][0]}],['패널 닫기',togAd]]);
+st()}
+$('ab').onclick=togAd;
 init();let last=0;
-function loop(ts){const dt=M.min(.05,(ts-last)/1000||0);last=ts;if(S.run&&!S.pau)upd(dt);draw();if(gal)drawGal(ts/1000);requestAnimationFrame(loop)}
+function loop(ts){const dt=M.min(.05,(ts-last)/1000||0);last=ts;if(S.run&&!S.pau&&!ADM.open)upd(dt);draw();if(gal)drawGal(ts/1000);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
